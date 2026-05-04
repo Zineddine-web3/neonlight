@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anonymous Wall 🔥</title>
+
+<style>
+body {
+  background: #0a0a0a;
+  color: #ddd;
+  font-family: monospace;
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  padding: 15px;
+  background: #111;
+  border-bottom: 2px solid #ff2d55;
+  display: flex;
+  justify-content: space-between;
+}
+
+#feed {
+  padding: 15px;
+}
+
+.post {
+  background: #111;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-left: 3px solid #ff2d55;
+}
+
+#inputBar {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+}
+
+#textInput {
+  flex: 1;
+  padding: 10px;
+}
+
+#sendBtn {
+  padding: 10px;
+  background: #ff2d55;
+  border: none;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <span>ANONYMOUS WALL</span>
+  <span id="count">0</span>
+</header>
+
+<div id="feed"></div>
+
+<div id="inputBar">
+  <input id="textInput" placeholder="اكتب رسالة...">
+  <button id="sendBtn">إرسال</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD5xgeNt7Jj4vjLCMAITgmiIxTeZyQbC7s",
+  authDomain: "chat-test-7be88.firebaseapp.com",
+  projectId: "chat-test-7be88",
+  databaseURL: "https://chat-test-7be88-default-rtdb.firebaseio.com",
+  appId: "1:449460468159:web:f3e68552dce44ec959c90a"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const feed = document.getElementById("feed");
+const input = document.getElementById("textInput");
+const btn = document.getElementById("sendBtn");
+const count = document.getElementById("count");
+
+// إرسال رسالة
+btn.onclick = function () {
+  const text = input.value;
+  if (!text) return;
+
+  push(ref(db, "messages"), {
+    text: text,
+    time: Date.now()
+  });
+
+  input.value = "";
+};
+
+// استقبال الرسائل
+let total = 0;
+
+onChildAdded(ref(db, "messages"), (data) => {
+  const msg = document.createElement("div");
+  msg.className = "post";
+  msg.innerText = data.val().text;
+
+  feed.prepend(msg);
+
+  total++;
+  count.innerText = total;
+});
+</script>
+
+</body>
+</html>
